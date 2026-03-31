@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>24hr Dot Reminder</title>
+</head>
+<body style="margin:0;background:black;">
+<canvas id="c"></canvas>
+<script>
+const params = new URLSearchParams(window.location.search);
+
+// Custom inputs
+const activeColor = params.get("active") || "#00FFAA";
+const pastColor = params.get("past") || "#FFFFFF";
+const futureColor = params.get("future") || "#333333";
+const quote = params.get("quote") || "";
+const width = parseInt(params.get("w")) || 1080;
+const height = parseInt(params.get("h")) || 1920;
+
+// Time logic
+const now = new Date();
+const totalMinutes = now.getHours()*60 + now.getMinutes();
+const currentSlot = Math.floor(totalMinutes / 30); // 48 slots
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+canvas.width = width;
+canvas.height = height;
+
+// Grid setup
+const cols = 8;
+const rows = 6;
+const dotSize = Math.min(width, height) / 25;
+const gap = dotSize;
+
+for (let i = 0; i < 48; i++) {
+    let x = (i % cols) * (dotSize + gap) + gap;
+    let y = Math.floor(i / cols) * (dotSize + gap) + gap;
+
+    if (i < currentSlot) ctx.fillStyle = pastColor;
+    else if (i === currentSlot) ctx.fillStyle = activeColor;
+    else ctx.fillStyle = futureColor;
+
+    ctx.beginPath();
+    ctx.arc(x, y, dotSize/2, 0, Math.PI*2);
+    ctx.fill();
+}
+
+// Quote
+if (quote) {
+    ctx.fillStyle = "white";
+    ctx.font = "40px Arial";
+    ctx.fillText(quote, 50, height - 100);
+}
+
+// Auto download
+setTimeout(() => {
+    const link = document.createElement('a');
+    link.download = 'day_progress.png';
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}, 500);
+
+</script>
+</body>
+</html>
